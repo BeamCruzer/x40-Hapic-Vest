@@ -1,6 +1,6 @@
 # X40 Haptic Vest · 40-point VR feedback system
 
-A wearable haptic vest built during my electronics engineering internship at **BAMIGOS VR LLP**. Forty individually controlled vibration motors are distributed across the front and back of the jacket. Four custom motor-controller PCBs and one ESP32 main-controller PCB coordinate the motors over an I²C bus. The prototype uses Senseshift firmware and the bHaptics app for pattern playback and motor checks.
+I built this 40-point haptic vest during my electronics engineering internship at **BAMIGOS VR LLP**. I distributed 40 vibration motors across the front and back of the jacket and designed four motor-controller PCBs and an ESP32 main-controller PCB to coordinate them over I²C. I use my modified Senseshift X40 firmware with the bHaptics app for pattern playback and motor tests.
 
 ![Front view of the assembled X40 vest](images/haptic-jacket-front-view.jpg)
 
@@ -14,7 +14,7 @@ A wearable haptic vest built during my electronics engineering internship at **B
 | Power | Two 21700 cells in 1S2P, BMS, charging module and DPDT switch | 1 battery subsystem |
 | Firmware and interface | Senseshift X40 configuration, Bluetooth and bHaptics patterns | 1 ESP32 |
 
-Each motor controller serves one quadrant: front left (FL), front right (FR), back left (BL) or back right (BR). The four Type-C sockets on the main PCB are wired in parallel for the bus, so quadrant identity comes from address-selection solder pads, not socket position.
+I assigned one motor-controller PCB to each quadrant: front left (FL), front right (FR), back left (BL) and back right (BR). The four Type-C sockets on my main PCB are wired in parallel for the bus. I set each board's identity with its address-selection solder pads.
 
 ## Hardware files
 
@@ -27,11 +27,11 @@ Each motor controller serves one quadrant: front left (FL), front right (FR), ba
 ![Main controller layout](images/main-controller-layout.png)
 ![Motor controller layout](images/motor-controller-layout.png)
 
-The Type-C interconnects carry board power and I²C signals. Verify their actual pin mapping against the schematics and use cables wired for this build. These sockets serve as internal board interconnects.
+I use the Type-C cables as internal interconnects for board power and I²C. Check their pin mapping against my schematics and use cables wired for this build.
 
 ### Motor-controller addresses
 
-Solder the designated address-selection pads on each motor PCB before installation. The test sketch should report these addresses:
+I soldered the designated address-selection pads on each motor PCB. My scanner sketch reports these addresses:
 
 | Quadrant | Address | Motors |
 | --- | --- | --- |
@@ -40,21 +40,25 @@ Solder the designated address-selection pads on each motor PCB before installati
 | Back left (BL) | `0x44` | M0–M9 |
 | Back right (BR) | `0x48` | M0–M9 |
 
-The PCA9685 all-call address `0x70` may also appear in a scan. It does not establish that all four quadrant boards are connected.
+I also see the PCA9685 all-call address `0x70` in some scans. I use the four individual addresses to confirm that all quadrant boards are connected.
 
 ## Bring-up and test
 
-1. Inspect the PCBs and confirm battery polarity, solder joints, Type-C wiring and the intended address pad on each motor PCB. The source documentation specifies two 4500 mAh 21700 cells in **1S2P** with a 1S BMS and a charging module.
-2. Connect the four controllers to the main board with the intended Type-C interconnects. Attach the vest motors only after checking their connectors and polarity.
-3. Upload [I2C_Scanner_TestCode.ino](code/I2C_Scanner_TestCode.ino) to the ESP32 with Arduino IDE. Open Serial Monitor at **115200 baud** and check for `0x41`, `0x42`, `0x44` and `0x48`. The sketch scans every five seconds.
-4. Open the supplied Senseshift **0.7.0** firmware archive in PlatformIO and select its **X40 bHaptics environment** for the ESP32. Build, upload and inspect the serial monitor. The project documentation specifies the supplied archive because the tested configuration differs from the upstream release.
-5. Connect through the bHaptics app and test one motor at a time. Use a known pattern such as Heartbeat to check orientation. The documented front layout appears horizontally inverted in the app, so confirm the physical position for each point.
+1. I inspect battery polarity, solder joints, Type-C wiring and the selected address pads. My build uses two 4500 mAh 21700 cells in **1S2P**, a 1S BMS and a charging module.
+2. I connect the four motor controllers to the main board and check the motor connector polarity before connecting the actuators.
+3. I upload [I2C_Scanner_TestCode.ino](code/I2C_Scanner_TestCode.ino) with Arduino IDE. At **115200 baud**, I look for `0x41`, `0x42`, `0x44` and `0x48`. The scanner repeats every five seconds.
+4. I open [my modified Senseshift 0.7.0 archive](code/Senseshift_Firmware_0.7.0_X40.zip) in PlatformIO, select **`bhaptics_tactsuit_x40`**, then build, upload and inspect the serial monitor. I use this archive because the original upstream version gave me Bluetooth connection problems on this build.
+5. I connect with the bHaptics app and test each motor separately. I use a known pattern such as Heartbeat to check orientation. The front layout appears horizontally inverted in the app, so I verify each motor's physical position.
 
-The firmware archive in the source folder is a separate Senseshift project carrying **GPL-3.0**. It has its own license and build files. This repository contains the custom hardware designs and the small I²C scanner; the firmware archive used during development is available from the project team.
+### My firmware changes
+
+I modified the Senseshift X40 configuration to improve Bluetooth behavior in my prototype. I also added battery voltage smoothing. In `firmware/mode_configs/bhaptics/tactsuit_x40.cpp`, the battery reading on GPIO35 passes through voltage scaling, a divider conversion and `MovingAverageFilter(5)`. The filter averages a rolling window of five readings before the firmware maps voltage to battery level. This reduces fluctuations in the battery value shown by the app. The source comment mentions 20 samples, but the configured filter size in this archive is **five**.
+
+The linked ZIP contains the modified PlatformIO source, its X40 configuration and the original **GPL-3.0** license. I removed generated `.pio` build output and IDE caches from this repository copy. The firmware retains its own GPL-3.0 terms; my repository's MIT license applies to the original hardware files and scanner sketch.
 
 ## Motor housings and assembly
 
-The motor housing models contain the outer bottom, internal body and outer top. The controller enclosure models contain a base and lid. The build documentation specifies 40 motor housings, 160 M3 × 8 mm screws for the motors, and four controller enclosures with 12 more M3 × 8 mm screws.
+I designed the [motor housing models](cad/motor) with an outer bottom, internal body and outer top. The [controller enclosure models](cad/controller) contain a base and lid. For my build I used 40 motor housings, 160 M3 × 8 mm screws for the motors, and four controller enclosures with 12 more M3 × 8 mm screws.
 
 1. Solder each two-pin motor connector and insulate the solder joints with narrow heat sleeve.
 2. Cover the motor and wire joint with wider heat sleeve. Fit the motor into the bottom housing, keeping adhesive clear of its moving shaft.
@@ -75,17 +79,17 @@ The motor housing models contain the outer bottom, internal body and outer top. 
 | --- | --- |
 | ![Main ESP32 PCB](images/main-esp32-controller-top-view.jpg) | ![Motor PCB in enclosure](images/motor-controller-pcb-inside-enclosure.jpg) |
 
-Additional assembly references are in [images](images), including connector soldering, heat sleeving, motor mounting, and the controller enclosure from multiple angles.
+I included more assembly photos in [images](images), showing connector soldering, heat sleeving, motor mounting and the controller enclosure from multiple angles.
 
 ## Troubleshooting notes
 
-- Missing quadrant address: verify its address solder pads, cable continuity, Type-C joints, power and PCA9685 soldering. A scan showing `0x70` alone does not identify the missing board.
-- Incorrect motor position: check quadrant wiring and M0–M9 labels against the front/back layout in the motor layout shown above. Confirm the app's front-orientation reversal using a known pattern.
-- Bluetooth dropouts under load: test motors individually. The original report records supply voltage drop and ESP32 disconnects when many motors are activated together.
-- BLE recognition and reconnection: the prototype also encountered device identification and intermittent connection behavior during start-up. Check the firmware's BLE configuration and capture serial logs when reproducing it.
+- When a quadrant address is missing, I check its address pads, cable continuity, Type-C joints, power and PCA9685 soldering. Seeing only `0x70` does not identify the missing board.
+- When a motor activates in the wrong position, I check the quadrant wiring and M0–M9 labels, then confirm the app's front-orientation reversal with a known pattern.
+- I test motors one at a time during bring-up. Activating many motors together has caused voltage drops and ESP32 Bluetooth disconnections on my prototype.
+- I developed the included firmware variant after encountering Bluetooth identification and disconnection issues with the original version. If connection problems recur, I inspect its BLE configuration and capture the serial output during startup.
 
 ## Author and license
 
 **Spandan Choudhury** · Electronics engineering internship at BAMIGOS VR LLP · [@BeamCruzer](https://github.com/BeamCruzer)
 
-The repository's original hardware files and I²C test sketch are published under [MIT](LICENSE). The Senseshift firmware has a separate GPL-3.0 license and is not covered by this repository's MIT license.
+I publish my original hardware files and I²C scanner under [MIT](LICENSE). The included Senseshift firmware has a separate GPL-3.0 license inside its ZIP.
