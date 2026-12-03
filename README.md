@@ -60,11 +60,11 @@ The linked ZIP contains the modified PlatformIO source, its X40 configuration an
 
 I designed the [motor housing models](cad/motor) with an outer bottom, internal body and outer top. The [controller enclosure models](cad/controller) contain a base and lid. For my build I used 40 motor housings, 160 M3 × 8 mm screws for the motors, and four controller enclosures with 12 more M3 × 8 mm screws.
 
-1. Solder each two-pin motor connector and insulate the solder joints with narrow heat sleeve.
-2. Cover the motor and wire joint with wider heat sleeve. Fit the motor into the bottom housing, keeping adhesive clear of its moving shaft.
-3. Glue the internal body into place without leaving the motor loose, then run a motor test.
-4. Fix the top housing through the fabric with four screws. Install each controller in its printed enclosure and attach it to the jacket.
-5. Route each quadrant's M0–M9 wires to its matching PCB and insulate the joints. Use zip ties to keep wiring clear of moving parts.
+1. I soldered a two-pin connector to each motor and insulated the joints with narrow heat sleeve.
+2. I covered the motor and wire joint with wider heat sleeve, then fitted the motor into the bottom housing while keeping adhesive clear of its moving shaft.
+3. I glued the internal body into place without leaving the motor loose and ran a motor test.
+4. I fixed the top housing through the fabric with four screws, installed each controller in its printed enclosure and attached it to the jacket.
+5. I routed each quadrant's M0–M9 wires to its matching PCB, insulated the joints and secured the wires with zip ties.
 
 ![40 assembled motors](images/40-assembled-motors.jpg)
 ![Motor controller boards](images/motor-controller-pcbs.jpg)
